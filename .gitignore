@@ -1,0 +1,8 @@
+node_modules/
+client/dist/
+server/data/*.sqlite
+server/data/*.sqlite-shm
+server/data/*.sqlite-wal
+server/uploads/
+.env
+24F0689_24F3010_24F0603_P4 (1).docx
