@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 
 const categories = ["Phone", "ID", "Keys", "Wallet", "Bag", "Other"];
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+
+function apiAsset(path) {
+  return apiBaseUrl ? `${apiBaseUrl}${path}` : path;
+}
+
 async function request(path, options = {}) {
   const headers = {
     "Content-Type": "application/json",
@@ -8,7 +14,7 @@ async function request(path, options = {}) {
     ...options.headers,
   };
   if (options.body instanceof FormData) delete headers["Content-Type"];
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${apiBaseUrl}/api${path}`, {
     ...options,
     headers,
   });
@@ -482,7 +488,7 @@ function App() {
           <section className="narrow">
             <button className="back-link" onClick={() => navigate("search")}>← Back to search</button>
             <div className="detail-card">
-              <div className="detail-illustration">{selectedItem.photoUrl ? <img src={selectedItem.photoUrl} alt={`Photo of ${selectedItem.itemName}`} /> : iconFor(selectedItem.category)}</div>
+              <div className="detail-illustration">{selectedItem.photoUrl ? <img src={apiAsset(selectedItem.photoUrl)} alt={`Photo of ${selectedItem.itemName}`} /> : iconFor(selectedItem.category)}</div>
               <span className="status-badge">{selectedItem.status || "Open"}</span>
               <p className="eyebrow">{selectedItem.category} · FOUND ITEM</p>
               <h1>{selectedItem.itemName}</h1>
@@ -669,11 +675,11 @@ function Field({ label, required, error, children }) {
 }
 
 function ItemGrid({ items, onOpen }) {
-  return <div className="item-grid">{items.map((item, index) => <button className="item-card" key={item.id} onClick={() => onOpen(item)}><div className={`item-art art-${index % 4}`}>{item.photoUrl ? <img className="item-photo" src={item.photoUrl} alt={`Photo of ${item.itemName}`} /> : iconFor(item.category)}<span className="status-badge">● Open</span></div><div className="item-card-info"><span className="category-label">{item.category}</span><strong>{item.itemName}</strong><span className="item-place">⌖ {item.location}</span></div></button>)}</div>;
+  return <div className="item-grid">{items.map((item, index) => <button className="item-card" key={item.id} onClick={() => onOpen(item)}><div className={`item-art art-${index % 4}`}>{item.photoUrl ? <img className="item-photo" src={apiAsset(item.photoUrl)} alt={`Photo of ${item.itemName}`} /> : iconFor(item.category)}<span className="status-badge">● Open</span></div><div className="item-card-info"><span className="category-label">{item.category}</span><strong>{item.itemName}</strong><span className="item-place">⌖ {item.location}</span></div></button>)}</div>;
 }
 
 function ReportRow({ report, onOpen, onReview }) {
-  return <article className="report-row"><div className="report-icon">{report.photoUrl ? <img src={report.photoUrl} alt="" /> : iconFor(report.category)}</div><div className="report-copy"><strong>{report.itemName}</strong><span>{report.category} · {report.location}</span><small>Reported {formatDate(report.createdAt)}</small></div><span className="status-badge">{report.hiddenAt ? "Hidden by admin" : report.status}</span>{report.type === "Found" && <button className="review-open" onClick={onReview}>Review claims</button>}<button className="row-open" onClick={onOpen} aria-label={`View ${report.itemName}`}>→</button></article>;
+  return <article className="report-row"><div className="report-icon">{report.photoUrl ? <img src={apiAsset(report.photoUrl)} alt="" /> : iconFor(report.category)}</div><div className="report-copy"><strong>{report.itemName}</strong><span>{report.category} · {report.location}</span><small>Reported {formatDate(report.createdAt)}</small></div><span className="status-badge">{report.hiddenAt ? "Hidden by admin" : report.status}</span>{report.type === "Found" && <button className="review-open" onClick={onReview}>Review claims</button>}<button className="row-open" onClick={onOpen} aria-label={`View ${report.itemName}`}>→</button></article>;
 }
 
 function PhotoField({ preview, onSelect, onRemove }) {

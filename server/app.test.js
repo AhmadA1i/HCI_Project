@@ -1,20 +1,14 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
 
 let baseUrl;
-const testId = `${process.pid}-${Date.now()}`;
-const testDatabasePath = path.join(os.tmpdir(), `unifind-test-${testId}.sqlite`);
-const testUploadDirectory = path.join(os.tmpdir(), `unifind-uploads-${testId}`);
 let server;
 
 test.before(async () => {
   server = spawn(process.execPath, ["index.js"], {
     cwd: __dirname,
-    env: { ...process.env, PORT: "0", UNIFIND_DB_PATH: testDatabasePath, UNIFIND_UPLOAD_DIR: testUploadDirectory },
+    env: { ...process.env, NODE_ENV: "test", PORT: "0" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let startupError = "";
@@ -45,10 +39,6 @@ test.after(async () => {
     server.kill();
     await new Promise((resolve) => server.once("exit", resolve));
   }
-  for (const suffix of ["", "-shm", "-wal"]) {
-    fs.rmSync(`${testDatabasePath}${suffix}`, { force: true });
-  }
-  fs.rmSync(testUploadDirectory, { recursive: true, force: true });
 });
 
 test("health endpoint responds", async () => {
