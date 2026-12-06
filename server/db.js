@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { Pool, types } = require("pg");
+const { createPoolConfig } = require("./db-config");
 
 types.setTypeParser(20, Number);
 types.setTypeParser(1114, (value) => value.replace("T", " "));
@@ -13,15 +14,7 @@ if (process.env.NODE_ENV === "test") {
   const adapter = memoryDatabase.adapters.createPg();
   pool = new adapter.Pool();
 } else {
-  if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is required. Configure it with your Supabase Postgres connection string.");
-  }
-  pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    max: 5,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 10000,
-  });
+  pool = new Pool(createPoolConfig());
 }
 
 const schema = fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8");

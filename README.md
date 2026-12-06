@@ -4,7 +4,7 @@ UniFind is a mobile-first campus lost-and-found demo built from the Phase 4 guid
 
 ## Run locally
 
-Install Node.js 22.13+ and create a Supabase project. In Supabase, create a **private** Storage bucket named `unifind-photos`. Copy `.env.example` to `.env` in the repository root and fill in the Supabase Postgres connection string (use the Session pooler connection string with SSL), Project URL, and service-role key. In PowerShell, copy the example with `Copy-Item .env.example .env`. The server initializes the database schema and sample items when it starts.
+Install Node.js 22.13+ and create a Supabase project. In Supabase, create a **private** Storage bucket named `unifind-photos`. Copy `.env.example` to `.env` in the repository root and configure either `DATABASE_URL` with the Session pooler URI, or all five `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` values from Supabase's Session pooler. Also set the Project URL and service-role key. In PowerShell, copy the example with `Copy-Item .env.example .env`. The server initializes the database schema and sample items when it starts.
 
 Never commit `.env` or expose `SUPABASE_SERVICE_ROLE_KEY` in frontend code. The key is server-only.
 
@@ -53,8 +53,8 @@ The guide's core lost-and-found workflow is implemented, including reports, sear
 
 ## Deployment
 
-1. **Supabase:** Run `server/schema.sql` in the SQL Editor (the API also applies it at startup). Create a private Storage bucket named `unifind-photos`. Copy the Postgres Session pooler connection string, Project URL, and service-role key.
-2. **Render API:** Create a Web Service from this repository with Root Directory blank, Build Command `npm install`, and Start Command `npm start`. Add `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET=unifind-photos` under Environment. Set `CLIENT_ORIGINS` to the exact Vercel site origin, such as `https://your-app.vercel.app` (comma-separate origins if needed). The service binds to Render's network interface and serves the API.
+1. **Supabase:** Run `server/schema.sql` in the SQL Editor (the API also applies it at startup). Create a private Storage bucket named `unifind-photos`. Copy the Session pooler URI or its host, port, database, user, and password, plus the Project URL and service-role key.
+2. **Render API:** Create a Web Service from this repository with Root Directory blank, Build Command `npm install`, and Start Command `npm start`. Add either `DATABASE_URL` or all five `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` variables, plus `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET=unifind-photos` under Environment. Set `CLIENT_ORIGINS` to the exact Vercel site origin, such as `https://your-app.vercel.app` (comma-separate origins if needed). The service binds to Render's network interface and serves the API.
 3. **Vercel frontend:** Import this repository with Root Directory blank, Build Command `npm run build`, and Output Directory `client/dist`. Add `VITE_API_BASE_URL` set to the Render API origin, for example `https://your-api.onrender.com` (no trailing slash and no `/api` suffix).
 4. Redeploy both services after setting variables. Check `https://your-api.onrender.com/api/health`, then test report creation, photo upload, claims, notifications, and moderation from the Vercel URL.
 
